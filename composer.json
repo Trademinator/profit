@@ -1,7 +1,7 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
     "name": "trademinator/profit",
-    "description": "Strict LIFO accounting contract for Trademinator profit calculations.",
+    "description": "Pure strict LIFO inventory, cost-basis and profit calculations for Trademinator.",
     "type": "library",
     "license": "MIT",
     "require": {
@@ -12,6 +12,9 @@
         "psr-4": {
             "Trademinator\\Profit\\": "src/"
         }
+    },
+    "scripts": {
+        "test": "@php tests/run.php"
     },
     "config": {
         "sort-packages": true,

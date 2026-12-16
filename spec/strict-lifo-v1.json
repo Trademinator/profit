@@ -1,7 +1,7 @@
 {
   "algorithm": "strict-lifo-v1",
   "contract_version": 1,
-  "status": "specification_only",
+  "status": "implemented",
   "package": "trademinator/profit",
   "amount_scale": 24,
   "comparison_scale": 96,

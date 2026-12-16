@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Trademinator\Profit;
 
-/** Identity of the P1 mathematical contract; the calculator is implemented in P2. */
+/** Identity and precision of the shared mathematical contract. */
 final class Algorithm
 {
     public const ID = 'strict-lifo-v1';

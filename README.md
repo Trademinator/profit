@@ -1,66 +1,77 @@
 # trademinator/profit
 
-P1 establishes the Composer package and mathematical contract for shared
-Trademinator profit calculations. **M3 strict LIFO is the canonical rule.**
+Pure PHP calculations for Trademinator inventory, acquisition cost and realized
+profit. **M3 strict LIFO is the canonical rule**, identified as `strict-lifo-v1`.
 
-The newest available lot is considered first. An unknown cost, a different quote
-currency, or failure to earn strictly more than the required net profit stops
-eligibility. An older profitable lot cannot bypass that blocker.
+Prospective SELL capacity scans newest inventory first and stops at the first
+unknown cost, incompatible quote or insufficient profit. Observed sales consume
+inventory even at a loss. Transfers preserve original acquisition ratios; final
+consumption takes the remaining cost so partial sales cannot lose cost basis.
 
 ## Status
 
-P1 is a package scaffold and specification. `src/Algorithm.php` exposes the contract
-identity. There is no executable profit calculator yet. P2 implements the shared
-PHP algorithms; P3 adds the full automated regression suite. The numerical
-examples here are acceptance data, not evidence that a P2 implementation passes.
+P2 implements the shared calculation engine. All 50 P1 numerical examples and 14
+rejection examples are exercised by the PHP tests, together with API checks for
+validation, provenance, transfers, reservations and simulated fills. P3 adds the
+full historical regression comparisons; P4 and P5 integrate Server and Client.
 
-No Client or Server application dependency, ledger, replay manifest, or historical
-result is changed by installing this scaffold. This archive is not a tagged
-release or a Packagist publication.
+Installing this package does not change an application's ledger or replay paths.
+The package has no Laravel, SQLite, CCXT, network, clock, environment configuration
+or order-submission dependency. All monetary inputs are decimal strings.
 
-## Read the contract
-
-- [Mathematical specification](docs/SPECIFICATION.md): inputs, LIFO, fees,
-  reservations, cost conservation, transfers, profit and error behaviour.
-- [Compatibility and milestones](docs/COMPATIBILITY.md): precise P0 differences,
-  historical preservation and the remaining milestones.
-- [Contract manifest](spec/strict-lifo-v1.json): algorithm identity and policies.
-- [Acceptance examples](spec/vectors.json): normalized, machine-readable inputs
-  and expected results for P2 and P3.
-- [Example schema](spec/vectors.schema.json): structure and decimal representation.
-- [Validation record](docs/VALIDATION.md): checks run and their scope.
-
-## Local package checks
+## Usage
 
 Requires PHP 8.3 or later in the PHP 8 series, BCMath and Composer 2.
-From this package directory:
+
+```php
+use Composer\InstalledVersions;
+use Trademinator\Profit\Calculator;
+use Trademinator\Profit\PackageRevision;
+
+// Resolve provenance in your adapter, once, outside the mathematical core.
+$profit = new Calculator(new PackageRevision(
+    InstalledVersions::getPrettyVersion('trademinator/profit'),
+    InstalledVersions::getReference('trademinator/profit'),
+));
+
+$receipt = $profit->acquisition([
+    'gross_base' => '100', 'gross_quote_cost' => '33',
+    'base_fee' => '1', 'quote_fee' => '0', 'other_fee_quote_cost' => '0',
+]);
+// acquisition_quantity = "99", acquisition_cost = "33", creates_lot = true
+```
+
+Every operation returns the algorithm ID, package version and full commit,
+normalized inputs, and its result. The adapter must supply truthful provenance;
+missing or abbreviated references are rejected. Never label modified working-tree
+code with an unchanged release reference.
+
+See the [PHP API](docs/API.md) for all request fields, complete inventory examples,
+fee normalization, returned lots and errors. Capacity is a mathematical result,
+not an order authorization. Exchange limits, execution sequencing, reconciled
+evidence and fee selection remain with the application.
+
+## Checks
 
 ```bash
 composer validate --strict
 composer install --no-interaction --no-plugins --no-scripts
-php -l src/Algorithm.php
-php -r 'require "vendor/autoload.php"; echo Trademinator\Profit\Algorithm::ID, PHP_EOL;'
-```
-
-These commands check packaging, syntax and autoloading. They do not exercise a
-calculator. PHP types and callable calculation methods will be introduced in P2
-against the data and behaviour specified here.
-
-To reproduce the arithmetic check of the acceptance examples, using only Python
-3's standard library:
-
-```bash
+composer test
 python3 tools/verify-examples.py
 ```
 
-This independent rational-arithmetic checker verifies the 50 examples, 14 rejection
-cases, and repeated partial-transfer invariants. It is development tooling, not a
-runtime PHP implementation or the P3 cross-application regression suite.
+`php tests/run.php` also works from a source checkout without Composer. The Python
+checker uses exact rational arithmetic independently of PHP BCMath. Neither check
+accesses production data or exchanges. See [validation](docs/VALIDATION-P2.md) for
+the tested scope and limitations.
 
-The package has no Laravel, SQLite, CCXT, wallet, network, clock, configuration or
-order-submission dependency. Monetary calculations must use decimal strings with
-explicit precision. Exchange evidence, FX evidence, order limits, trading
-authorization and tournament ranking remain application responsibilities.
+## Contract and compatibility
 
-The algorithm ID is provenance, not a user-selectable algorithm switch. Future
-application integrations record it alongside the exact package revision.
+- [Mathematical specification](docs/SPECIFICATION.md)
+- [Compatibility and milestones](docs/COMPATIBILITY.md)
+- [Algorithm manifest](spec/strict-lifo-v1.json)
+- [P1 acceptance examples](spec/vectors.json) and [schema](spec/vectors.schema.json)
+- [Original P1 validation record](docs/VALIDATION.md)
+
+`strict-lifo-v1` is provenance, not a configurable algorithm switch. Existing M4
+results and old Server manifests retain their original interpretation.

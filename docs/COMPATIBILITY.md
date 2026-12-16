@@ -1,8 +1,9 @@
 # Compatibility and milestone boundary
 
 P1 adopts M3's strict LIFO contract and creates the Composer package scaffold.
-Algorithm implementation is P2. Full automated historical comparisons are P3;
-application integrations are P4 and P5. The acceptance vectors deliberately
+P2 implements the shared PHP algorithms and checks them against the P1 acceptance
+vectors. Full automated historical comparisons are P3; application integrations
+are P4 and P5. The acceptance vectors deliberately
 describe the intended corrected results, not every legacy result.
 
 ## Sources
@@ -49,7 +50,7 @@ exact threshold. `K` is solely the unallocated money owned by that fragment.
 - Order planners must retain conservative reservation semantics, exchange limits,
   account reconciliation and execution authorization.
 - Historical M4 replay remains `m4-paper-v1`. Existing Server manifests and saved
-  results remain historical evidence. P1 neither edits nor replays them.
+  results remain historical evidence. P1 and P2 neither edit nor replay them.
 
 ## Milestones
 
@@ -57,7 +58,7 @@ exact threshold. `K` is solely the unallocated money owned by that fragment.
 | --- | --- | --- |
 | P0 | Audit existing implementations and discrepancies | Completed previously |
 | P1 | Composer package scaffold and mathematical specification | Complete |
-| P2 | Implement the shared PHP algorithms | Next |
+| P2 | Implement the shared PHP algorithms | Complete |
 | P3 | Automated tests and historical regression comparisons | Planned |
 | P4 | Server integration | Planned |
 | P5 | Client integration | Planned |
@@ -65,5 +66,5 @@ exact threshold. `K` is solely the unallocated money owned by that fragment.
 | P7 | Release 1.0.0 | Planned |
 
 No database migration, Artisan command, application Composer update, queue restart,
-or live deployment is needed for P1. Publication of a GitHub repository or a
-Packagist package is not represented by this local scaffold/archive.
+or live deployment is needed for P2. The PHP acceptance tests do not establish
+Server/Client integration parity; that work remains in the later milestones.

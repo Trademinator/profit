@@ -2,9 +2,9 @@
 
 **P1 · 16 December 2026 · `strict-lifo-v1` · contract version 1**
 
-This document is normative for P2. The Composer scaffold contains no calculation
-implementation. The contract adopts M3's selection and profitability semantics,
-with explicit corrections for the two rounding defects reproduced in P0.
+This document is normative for P2, implemented by the [PHP API](API.md).
+The contract adopts M3's selection and profitability semantics, with explicit
+corrections for the two rounding defects reproduced in P0.
 
 ## 1. Responsibility and purity
 

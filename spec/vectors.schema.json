@@ -1,0 +1,816 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trademinator strict LIFO v1 acceptance examples",
+  "type": "object",
+  "properties": {
+    "algorithm": {
+      "const": "strict-lifo-v1"
+    },
+    "contract_version": {
+      "const": 1
+    },
+    "status": {
+      "const": "acceptance_data_not_runtime_tests"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/capacity_case"
+          },
+          {
+            "$ref": "#/$defs/consume_case"
+          },
+          {
+            "$ref": "#/$defs/split_case"
+          },
+          {
+            "$ref": "#/$defs/sale_sequence_case"
+          },
+          {
+            "$ref": "#/$defs/acquisition_case"
+          },
+          {
+            "$ref": "#/$defs/realization_case"
+          }
+        ]
+      }
+    },
+    "rejections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rejection"
+      }
+    }
+  },
+  "required": [
+    "algorithm",
+    "contract_version",
+    "status",
+    "cases",
+    "rejections"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "decimal": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,24})?$"
+    },
+    "signed_decimal": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]{1,24})?$"
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[!-~]+$"
+    },
+    "lot": {
+      "type": "object",
+      "properties": {
+        "acquisition_quantity": {
+          "$ref": "#/$defs/decimal"
+        },
+        "remaining_quantity": {
+          "$ref": "#/$defs/decimal"
+        },
+        "acquisition_cost": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "remaining_cost": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lot_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "scope_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "base_currency": {
+          "$ref": "#/$defs/identifier"
+        },
+        "quote_currency": {
+          "$ref": "#/$defs/identifier"
+        },
+        "lifo_key": {
+          "$ref": "#/$defs/identifier"
+        },
+        "basis_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "acquired_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "acquisition_quantity",
+        "remaining_quantity",
+        "acquisition_cost",
+        "remaining_cost",
+        "lot_id",
+        "scope_id",
+        "base_currency",
+        "quote_currency",
+        "lifo_key",
+        "basis_id",
+        "acquired_at"
+      ],
+      "additionalProperties": false
+    },
+    "capacity_input": {
+      "type": "object",
+      "properties": {
+        "lots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lot"
+          }
+        },
+        "scope_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "base_currency": {
+          "$ref": "#/$defs/identifier"
+        },
+        "quote_currency": {
+          "$ref": "#/$defs/identifier"
+        },
+        "price": {
+          "$ref": "#/$defs/decimal"
+        },
+        "fee_rate": {
+          "$ref": "#/$defs/decimal"
+        },
+        "fee_mode": {
+          "enum": [
+            "base",
+            "quote",
+            "either"
+          ]
+        },
+        "minimum_profit": {
+          "$ref": "#/$defs/decimal"
+        },
+        "reserved_base": {
+          "$ref": "#/$defs/decimal"
+        },
+        "competing_spend": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "lots",
+        "scope_id",
+        "base_currency",
+        "quote_currency",
+        "price",
+        "fee_rate",
+        "fee_mode",
+        "minimum_profit",
+        "reserved_base",
+        "competing_spend"
+      ],
+      "additionalProperties": false
+    },
+    "capacity_expected": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "const": "strict-lifo-v1"
+        },
+        "sell_quantity": {
+          "$ref": "#/$defs/decimal"
+        },
+        "eligible_base": {
+          "$ref": "#/$defs/decimal"
+        },
+        "stop_reason": {
+          "enum": [
+            "inventory_exhausted",
+            "reservation_exceeds_inventory",
+            "competing_spend",
+            "quote_mismatch",
+            "unknown_cost",
+            "not_strictly_profitable"
+          ]
+        },
+        "blocking_lot_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "algorithm",
+        "sell_quantity",
+        "eligible_base",
+        "stop_reason",
+        "blocking_lot_id"
+      ],
+      "additionalProperties": false
+    },
+    "capacity_case": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "const": "capacity"
+        },
+        "input": {
+          "$ref": "#/$defs/capacity_input"
+        },
+        "expected": {
+          "$ref": "#/$defs/capacity_expected"
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "input",
+        "expected"
+      ],
+      "additionalProperties": false
+    },
+    "consume_input": {
+      "type": "object",
+      "properties": {
+        "lots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lot"
+          }
+        },
+        "scope_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "base_currency": {
+          "$ref": "#/$defs/identifier"
+        },
+        "quote_currency": {
+          "$ref": "#/$defs/identifier"
+        },
+        "base_debit": {
+          "$ref": "#/$defs/decimal"
+        }
+      },
+      "required": [
+        "lots",
+        "scope_id",
+        "base_currency",
+        "quote_currency",
+        "base_debit"
+      ],
+      "additionalProperties": false
+    },
+    "consume_expected": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "const": "strict-lifo-v1"
+        },
+        "total_basis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lot_id": {
+                "$ref": "#/$defs/identifier"
+              },
+              "quantity": {
+                "$ref": "#/$defs/decimal"
+              },
+              "cost": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/decimal"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "quote_currency": {
+                "$ref": "#/$defs/identifier"
+              }
+            },
+            "required": [
+              "lot_id",
+              "quantity",
+              "cost",
+              "quote_currency"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "remaining": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lot_id": {
+                "$ref": "#/$defs/identifier"
+              },
+              "quantity": {
+                "$ref": "#/$defs/decimal"
+              },
+              "cost": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/decimal"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "lot_id",
+              "quantity",
+              "cost"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "algorithm",
+        "total_basis",
+        "matches",
+        "remaining"
+      ],
+      "additionalProperties": false
+    },
+    "consume_case": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "const": "consume"
+        },
+        "input": {
+          "$ref": "#/$defs/consume_input"
+        },
+        "expected": {
+          "$ref": "#/$defs/consume_expected"
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "input",
+        "expected"
+      ],
+      "additionalProperties": false
+    },
+    "split_input": {
+      "type": "object",
+      "properties": {
+        "lot": {
+          "$ref": "#/$defs/lot"
+        },
+        "quantity": {
+          "$ref": "#/$defs/decimal"
+        },
+        "destination_lot_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "destination_scope_id": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "required": [
+        "lot",
+        "quantity",
+        "destination_lot_id",
+        "destination_scope_id"
+      ],
+      "additionalProperties": false
+    },
+    "split_expected": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "const": "strict-lifo-v1"
+        },
+        "source": {
+          "$ref": "#/$defs/lot"
+        },
+        "destination": {
+          "$ref": "#/$defs/lot"
+        }
+      },
+      "required": [
+        "algorithm",
+        "source",
+        "destination"
+      ],
+      "additionalProperties": false
+    },
+    "split_case": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "const": "split"
+        },
+        "input": {
+          "$ref": "#/$defs/split_input"
+        },
+        "expected": {
+          "$ref": "#/$defs/split_expected"
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "input",
+        "expected"
+      ],
+      "additionalProperties": false
+    },
+    "sale_sequence_input": {
+      "type": "object",
+      "properties": {
+        "lot": {
+          "$ref": "#/$defs/lot"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sold_base": {
+                "$ref": "#/$defs/decimal"
+              },
+              "base_fee": {
+                "$ref": "#/$defs/decimal"
+              },
+              "gross_quote_proceeds": {
+                "$ref": "#/$defs/decimal"
+              },
+              "quote_fee": {
+                "$ref": "#/$defs/decimal"
+              },
+              "other_fee_quote_cost": {
+                "$ref": "#/$defs/decimal"
+              }
+            },
+            "required": [
+              "sold_base",
+              "base_fee",
+              "gross_quote_proceeds",
+              "quote_fee",
+              "other_fee_quote_cost"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "lot",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "sale_sequence_expected": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "const": "strict-lifo-v1"
+        },
+        "allocated_costs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/decimal"
+          }
+        },
+        "realized_profits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/signed_decimal"
+          }
+        },
+        "total_realized_profit": {
+          "$ref": "#/$defs/signed_decimal"
+        },
+        "remaining_quantity": {
+          "$ref": "#/$defs/decimal"
+        },
+        "remaining_cost": {
+          "$ref": "#/$defs/decimal"
+        }
+      },
+      "required": [
+        "algorithm",
+        "allocated_costs",
+        "realized_profits",
+        "total_realized_profit",
+        "remaining_quantity",
+        "remaining_cost"
+      ],
+      "additionalProperties": false
+    },
+    "sale_sequence_case": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "const": "sale_sequence"
+        },
+        "input": {
+          "$ref": "#/$defs/sale_sequence_input"
+        },
+        "expected": {
+          "$ref": "#/$defs/sale_sequence_expected"
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "input",
+        "expected"
+      ],
+      "additionalProperties": false
+    },
+    "acquisition_input": {
+      "type": "object",
+      "properties": {
+        "gross_base": {
+          "$ref": "#/$defs/decimal"
+        },
+        "gross_quote_cost": {
+          "$ref": "#/$defs/decimal"
+        },
+        "base_fee": {
+          "$ref": "#/$defs/decimal"
+        },
+        "quote_fee": {
+          "$ref": "#/$defs/decimal"
+        },
+        "other_fee_quote_cost": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "gross_base",
+        "gross_quote_cost",
+        "base_fee",
+        "quote_fee",
+        "other_fee_quote_cost"
+      ],
+      "additionalProperties": false
+    },
+    "acquisition_expected": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "const": "strict-lifo-v1"
+        },
+        "acquisition_quantity": {
+          "$ref": "#/$defs/decimal"
+        },
+        "acquisition_cost": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "creates_lot": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "algorithm",
+        "acquisition_quantity",
+        "acquisition_cost",
+        "creates_lot"
+      ],
+      "additionalProperties": false
+    },
+    "acquisition_case": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "const": "acquisition"
+        },
+        "input": {
+          "$ref": "#/$defs/acquisition_input"
+        },
+        "expected": {
+          "$ref": "#/$defs/acquisition_expected"
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "input",
+        "expected"
+      ],
+      "additionalProperties": false
+    },
+    "realization_input": {
+      "type": "object",
+      "properties": {
+        "matched_basis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gross_quote_proceeds": {
+          "$ref": "#/$defs/decimal"
+        },
+        "quote_fee": {
+          "$ref": "#/$defs/decimal"
+        },
+        "other_fee_quote_cost": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "matched_basis",
+        "gross_quote_proceeds",
+        "quote_fee",
+        "other_fee_quote_cost"
+      ],
+      "additionalProperties": false
+    },
+    "realization_expected": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "const": "strict-lifo-v1"
+        },
+        "net_quote_proceeds": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/signed_decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "realized_profit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/signed_decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unavailable_reason": {
+          "enum": [
+            null,
+            "unknown_basis",
+            "unknown_fee_valuation"
+          ]
+        }
+      },
+      "required": [
+        "algorithm",
+        "net_quote_proceeds",
+        "realized_profit",
+        "unavailable_reason"
+      ],
+      "additionalProperties": false
+    },
+    "realization_case": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "const": "realization"
+        },
+        "input": {
+          "$ref": "#/$defs/realization_input"
+        },
+        "expected": {
+          "$ref": "#/$defs/realization_expected"
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "input",
+        "expected"
+      ],
+      "additionalProperties": false
+    },
+    "rejection": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "enum": [
+            "capacity",
+            "consume",
+            "split",
+            "sale_sequence",
+            "acquisition",
+            "realization"
+          ]
+        },
+        "input": {
+          "type": "object"
+        },
+        "expected_error": {
+          "enum": [
+            "invalid_input",
+            "insufficient_inventory"
+          ]
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "operation",
+        "input",
+        "expected_error",
+        "rule"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

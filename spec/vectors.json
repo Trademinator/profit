@@ -1,0 +1,2652 @@
+{
+  "algorithm": "strict-lifo-v1",
+  "contract_version": 1,
+  "status": "acceptance_data_not_runtime_tests",
+  "cases": [
+    {
+      "id": "P0-A-newest-loss-blocks-older-gain",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "not_strictly_profitable",
+        "blocking_lot_id": "new"
+      }
+    },
+    {
+      "id": "all-profitable-unordered-input",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "4",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "8",
+        "eligible_base": "8",
+        "stop_reason": "inventory_exhausted",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "input-permutation-invariant",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          },
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "4",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "8",
+        "eligible_base": "8",
+        "stop_reason": "inventory_exhausted",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "profitable-prefix-survives-older-block",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "50",
+            "remaining_quantity": "5",
+            "remaining_cost": "50"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "4",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "3",
+        "eligible_base": "3",
+        "stop_reason": "not_strictly_profitable",
+        "blocking_lot_id": "old"
+      }
+    },
+    {
+      "id": "equal-time-descending-key",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "a",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "a",
+            "basis_id": "a",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "z",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "z",
+            "basis_id": "z",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "not_strictly_profitable",
+        "blocking_lot_id": "z"
+      }
+    },
+    {
+      "id": "bytewise-order-for-numeric-looking-keys",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "9",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "9",
+            "basis_id": "9",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          },
+          {
+            "lot_id": "10",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "10",
+            "basis_id": "10",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "not_strictly_profitable",
+        "blocking_lot_id": "9"
+      }
+    },
+    {
+      "id": "unknown-newest-blocks",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": null,
+            "remaining_quantity": "3",
+            "remaining_cost": null
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "4",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "unknown_cost",
+        "blocking_lot_id": "new"
+      }
+    },
+    {
+      "id": "incompatible-newest-quote-blocks",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "CAD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "4",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "quote_mismatch",
+        "blocking_lot_id": "new"
+      }
+    },
+    {
+      "id": "reservation-partial-newest",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "4",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "1",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "7",
+        "eligible_base": "7",
+        "stop_reason": "inventory_exhausted",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "reservation-whole-newest",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "4",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "3",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "5",
+        "eligible_base": "5",
+        "stop_reason": "inventory_exhausted",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "reserved-blocker-is-skipped",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "3",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "5",
+        "eligible_base": "5",
+        "stop_reason": "inventory_exhausted",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "reservation-exactly-all",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "4",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "8",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "inventory_exhausted",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "reservation-too-large",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "4",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "9",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "reservation_exceeds_inventory",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "competing-spend-blocks",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "4",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": true
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "competing_spend",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "exact-quote-fee-break-even",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "fee-lot",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "fee-lot",
+            "basis_id": "fee-lot",
+            "acquisition_quantity": "1",
+            "acquisition_cost": "99.99",
+            "remaining_quantity": "1",
+            "remaining_cost": "99.99"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "101",
+        "fee_rate": "0.01",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "not_strictly_profitable",
+        "blocking_lot_id": "fee-lot"
+      }
+    },
+    {
+      "id": "strict-minimum-equality",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "minimum",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "minimum",
+            "basis_id": "minimum",
+            "acquisition_quantity": "1",
+            "acquisition_cost": "100",
+            "remaining_quantity": "1",
+            "remaining_cost": "100"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "101",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0.01",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "not_strictly_profitable",
+        "blocking_lot_id": "minimum"
+      }
+    },
+    {
+      "id": "P0-D-quote-bound",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "3.08",
+        "fee_rate": "0.02",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "8",
+        "eligible_base": "8",
+        "stop_reason": "inventory_exhausted",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "P0-D-base-bound",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "3.08",
+        "fee_rate": "0.02",
+        "fee_mode": "base",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "7.843137254901960784313725",
+        "eligible_base": "8",
+        "stop_reason": "inventory_exhausted",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "P0-D-either-bound",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "3.08",
+        "fee_rate": "0.02",
+        "fee_mode": "either",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "not_strictly_profitable",
+        "blocking_lot_id": "new"
+      }
+    },
+    {
+      "id": "P0-N-before-transfer-exact-threshold",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "root",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "root",
+            "basis_id": "root",
+            "acquisition_quantity": "99",
+            "acquisition_cost": "33",
+            "remaining_quantity": "99",
+            "remaining_cost": "33"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "0.34",
+        "fee_rate": "0.02",
+        "fee_mode": "base",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "not_strictly_profitable",
+        "blocking_lot_id": "root"
+      }
+    },
+    {
+      "id": "P0-N-after-full-transfer-exact-threshold",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "destination",
+            "scope_id": "account-b",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "root",
+            "basis_id": "root",
+            "acquisition_quantity": "99",
+            "acquisition_cost": "33",
+            "remaining_quantity": "99",
+            "remaining_cost": "33"
+          }
+        ],
+        "scope_id": "account-b",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "0.34",
+        "fee_rate": "0.02",
+        "fee_mode": "base",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "not_strictly_profitable",
+        "blocking_lot_id": "destination"
+      }
+    },
+    {
+      "id": "P0-O-after-partial-transfer-exact-threshold",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "fragment",
+            "scope_id": "account-b",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "root",
+            "basis_id": "root",
+            "acquisition_quantity": "99",
+            "acquisition_cost": "33",
+            "remaining_quantity": "1",
+            "remaining_cost": "0.333333333333333333333333"
+          }
+        ],
+        "scope_id": "account-b",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "0.3434",
+        "fee_rate": "0.01",
+        "fee_mode": "base",
+        "minimum_profit": "0.02",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "not_strictly_profitable",
+        "blocking_lot_id": "fragment"
+      }
+    },
+    {
+      "id": "known-zero-cost-is-not-unknown",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "gift",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "gift",
+            "basis_id": "gift",
+            "acquisition_quantity": "2",
+            "acquisition_cost": "0",
+            "remaining_quantity": "2",
+            "remaining_cost": "0"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "1",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "2",
+        "eligible_base": "2",
+        "stop_reason": "inventory_exhausted",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "empty-inventory",
+      "operation": "capacity",
+      "input": {
+        "lots": [],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "1",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "0",
+        "eligible_base": "0",
+        "stop_reason": "inventory_exhausted",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "empty-newer-lot-is-skipped",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "0",
+            "remaining_cost": "0"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "5",
+        "eligible_base": "5",
+        "stop_reason": "inventory_exhausted",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "same-acquisition-fragment-tie",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "fragment-a",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "root",
+            "basis_id": "root",
+            "acquisition_quantity": "99",
+            "acquisition_cost": "33",
+            "remaining_quantity": "1",
+            "remaining_cost": "0.333333333333333333333333"
+          },
+          {
+            "lot_id": "fragment-z",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "root",
+            "basis_id": "root",
+            "acquisition_quantity": "99",
+            "acquisition_cost": "33",
+            "remaining_quantity": "1",
+            "remaining_cost": "0.333333333333333333333333"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "1",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "sell_quantity": "2",
+        "eligible_base": "2",
+        "stop_reason": "inventory_exhausted",
+        "blocking_lot_id": null
+      }
+    },
+    {
+      "id": "P0-B-newest-consumption",
+      "operation": "consume",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "base_debit": "2"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "total_basis": "6",
+        "matches": [
+          {
+            "lot_id": "new",
+            "quantity": "2",
+            "cost": "6",
+            "quote_currency": "USD"
+          }
+        ],
+        "remaining": [
+          {
+            "lot_id": "new",
+            "quantity": "1",
+            "cost": "3"
+          },
+          {
+            "lot_id": "old",
+            "quantity": "5",
+            "cost": "5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "observed-debit-crosses-lots",
+      "operation": "consume",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "base_debit": "4"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "total_basis": "10",
+        "matches": [
+          {
+            "lot_id": "new",
+            "quantity": "3",
+            "cost": "9",
+            "quote_currency": "USD"
+          },
+          {
+            "lot_id": "old",
+            "quantity": "1",
+            "cost": "1",
+            "quote_currency": "USD"
+          }
+        ],
+        "remaining": [
+          {
+            "lot_id": "old",
+            "quantity": "4",
+            "cost": "4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "observed-unknown-is-consumed",
+      "operation": "consume",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": null,
+            "remaining_quantity": "3",
+            "remaining_cost": null
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "base_debit": "4"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "total_basis": null,
+        "matches": [
+          {
+            "lot_id": "new",
+            "quantity": "3",
+            "cost": null,
+            "quote_currency": "USD"
+          },
+          {
+            "lot_id": "old",
+            "quantity": "1",
+            "cost": "1",
+            "quote_currency": "USD"
+          }
+        ],
+        "remaining": [
+          {
+            "lot_id": "old",
+            "quantity": "4",
+            "cost": "4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "observed-foreign-quote-is-consumed",
+      "operation": "consume",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "CAD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "base_debit": "4"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "total_basis": null,
+        "matches": [
+          {
+            "lot_id": "new",
+            "quantity": "3",
+            "cost": "9",
+            "quote_currency": "CAD"
+          },
+          {
+            "lot_id": "old",
+            "quantity": "1",
+            "cost": "1",
+            "quote_currency": "USD"
+          }
+        ],
+        "remaining": [
+          {
+            "lot_id": "old",
+            "quantity": "4",
+            "cost": "4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zero-debit-is-noop",
+      "operation": "consume",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "base_debit": "0"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "total_basis": "0",
+        "matches": [],
+        "remaining": [
+          {
+            "lot_id": "new",
+            "quantity": "3",
+            "cost": "9"
+          },
+          {
+            "lot_id": "old",
+            "quantity": "5",
+            "cost": "5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "final-remainder-is-not-discarded",
+      "operation": "consume",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "thirds",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "thirds",
+            "basis_id": "thirds",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "1",
+            "remaining_quantity": "1",
+            "remaining_cost": "0.333333333333333333333334"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "base_debit": "1"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "total_basis": "0.333333333333333333333334",
+        "matches": [
+          {
+            "lot_id": "thirds",
+            "quantity": "1",
+            "cost": "0.333333333333333333333334",
+            "quote_currency": "USD"
+          }
+        ],
+        "remaining": []
+      }
+    },
+    {
+      "id": "whole-transfer-preserves-cost",
+      "operation": "split",
+      "input": {
+        "lot": {
+          "lot_id": "root",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "root",
+          "basis_id": "root",
+          "acquisition_quantity": "99",
+          "acquisition_cost": "33",
+          "remaining_quantity": "99",
+          "remaining_cost": "33"
+        },
+        "quantity": "99",
+        "destination_lot_id": "destination",
+        "destination_scope_id": "account-b"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "source": {
+          "lot_id": "root",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "root",
+          "basis_id": "root",
+          "acquisition_quantity": "99",
+          "acquisition_cost": "33",
+          "remaining_quantity": "0",
+          "remaining_cost": "0"
+        },
+        "destination": {
+          "lot_id": "destination",
+          "scope_id": "account-b",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "root",
+          "basis_id": "root",
+          "acquisition_quantity": "99",
+          "acquisition_cost": "33",
+          "remaining_quantity": "99",
+          "remaining_cost": "33"
+        }
+      }
+    },
+    {
+      "id": "partial-transfer-preserves-ratio",
+      "operation": "split",
+      "input": {
+        "lot": {
+          "lot_id": "root",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "root",
+          "basis_id": "root",
+          "acquisition_quantity": "99",
+          "acquisition_cost": "33",
+          "remaining_quantity": "99",
+          "remaining_cost": "33"
+        },
+        "quantity": "1",
+        "destination_lot_id": "destination",
+        "destination_scope_id": "account-b"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "source": {
+          "lot_id": "root",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "root",
+          "basis_id": "root",
+          "acquisition_quantity": "99",
+          "acquisition_cost": "33",
+          "remaining_quantity": "98",
+          "remaining_cost": "32.666666666666666666666667"
+        },
+        "destination": {
+          "lot_id": "destination",
+          "scope_id": "account-b",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "root",
+          "basis_id": "root",
+          "acquisition_quantity": "99",
+          "acquisition_cost": "33",
+          "remaining_quantity": "1",
+          "remaining_cost": "0.333333333333333333333333"
+        }
+      }
+    },
+    {
+      "id": "transfer-final-residual",
+      "operation": "split",
+      "input": {
+        "lot": {
+          "lot_id": "thirds",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "thirds",
+          "basis_id": "thirds",
+          "acquisition_quantity": "3",
+          "acquisition_cost": "1",
+          "remaining_quantity": "1",
+          "remaining_cost": "0.333333333333333333333334"
+        },
+        "quantity": "1",
+        "destination_lot_id": "destination",
+        "destination_scope_id": "account-b"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "source": {
+          "lot_id": "thirds",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "thirds",
+          "basis_id": "thirds",
+          "acquisition_quantity": "3",
+          "acquisition_cost": "1",
+          "remaining_quantity": "0",
+          "remaining_cost": "0"
+        },
+        "destination": {
+          "lot_id": "destination",
+          "scope_id": "account-b",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "thirds",
+          "basis_id": "thirds",
+          "acquisition_quantity": "3",
+          "acquisition_cost": "1",
+          "remaining_quantity": "1",
+          "remaining_cost": "0.333333333333333333333334"
+        }
+      }
+    },
+    {
+      "id": "unknown-transfer-stays-unknown",
+      "operation": "split",
+      "input": {
+        "lot": {
+          "lot_id": "unpriced",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "unpriced",
+          "basis_id": "unpriced",
+          "acquisition_quantity": "3",
+          "acquisition_cost": null,
+          "remaining_quantity": "3",
+          "remaining_cost": null
+        },
+        "quantity": "1",
+        "destination_lot_id": "destination",
+        "destination_scope_id": "account-b"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "source": {
+          "lot_id": "unpriced",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "unpriced",
+          "basis_id": "unpriced",
+          "acquisition_quantity": "3",
+          "acquisition_cost": null,
+          "remaining_quantity": "2",
+          "remaining_cost": null
+        },
+        "destination": {
+          "lot_id": "destination",
+          "scope_id": "account-b",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "unpriced",
+          "basis_id": "unpriced",
+          "acquisition_quantity": "3",
+          "acquisition_cost": null,
+          "remaining_quantity": "1",
+          "remaining_cost": null
+        }
+      }
+    },
+    {
+      "id": "P0-M-candidate-A-final-remainder",
+      "operation": "sale_sequence",
+      "input": {
+        "lot": {
+          "lot_id": "replay",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "replay",
+          "basis_id": "replay",
+          "acquisition_quantity": "2.97",
+          "acquisition_cost": "3",
+          "remaining_quantity": "2.97",
+          "remaining_cost": "3"
+        },
+        "steps": [
+          {
+            "sold_base": "2.22",
+            "base_fee": "0",
+            "gross_quote_proceeds": "2.997",
+            "quote_fee": "0.02997",
+            "other_fee_quote_cost": "0"
+          },
+          {
+            "sold_base": "0.75",
+            "base_fee": "0",
+            "gross_quote_proceeds": "1.5075",
+            "quote_fee": "0.015075",
+            "other_fee_quote_cost": "0"
+          }
+        ]
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "allocated_costs": [
+          "2.242424242424242424242424",
+          "0.757575757575757575757576"
+        ],
+        "realized_profits": [
+          "0.724605757575757575757576",
+          "0.734849242424242424242424"
+        ],
+        "total_realized_profit": "1.459455",
+        "remaining_quantity": "0",
+        "remaining_cost": "0"
+      }
+    },
+    {
+      "id": "P0-M-candidate-B-equal-result",
+      "operation": "sale_sequence",
+      "input": {
+        "lot": {
+          "lot_id": "replay",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "replay",
+          "basis_id": "replay",
+          "acquisition_quantity": "2.97",
+          "acquisition_cost": "3",
+          "remaining_quantity": "2.97",
+          "remaining_cost": "3"
+        },
+        "steps": [
+          {
+            "sold_base": "1.98",
+            "base_fee": "0",
+            "gross_quote_proceeds": "2.9898",
+            "quote_fee": "0.029898",
+            "other_fee_quote_cost": "0"
+          },
+          {
+            "sold_base": "0.99",
+            "base_fee": "0",
+            "gross_quote_proceeds": "1.5147",
+            "quote_fee": "0.015147",
+            "other_fee_quote_cost": "0"
+          }
+        ]
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "allocated_costs": [
+          "2",
+          "1"
+        ],
+        "realized_profits": [
+          "0.959902",
+          "0.499553"
+        ],
+        "total_realized_profit": "1.459455",
+        "remaining_quantity": "0",
+        "remaining_cost": "0"
+      }
+    },
+    {
+      "id": "observed-sale-at-loss",
+      "operation": "sale_sequence",
+      "input": {
+        "lot": {
+          "lot_id": "replay",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "replay",
+          "basis_id": "replay",
+          "acquisition_quantity": "2.97",
+          "acquisition_cost": "3",
+          "remaining_quantity": "2.97",
+          "remaining_cost": "3"
+        },
+        "steps": [
+          {
+            "sold_base": "2.97",
+            "base_fee": "0",
+            "gross_quote_proceeds": "2",
+            "quote_fee": "0",
+            "other_fee_quote_cost": "0"
+          }
+        ]
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "allocated_costs": [
+          "3"
+        ],
+        "realized_profits": [
+          "-1"
+        ],
+        "total_realized_profit": "-1",
+        "remaining_quantity": "0",
+        "remaining_cost": "0"
+      }
+    },
+    {
+      "id": "base-fee-is-costed-once",
+      "operation": "sale_sequence",
+      "input": {
+        "lot": {
+          "lot_id": "fee-base",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "fee-base",
+          "basis_id": "fee-base",
+          "acquisition_quantity": "3",
+          "acquisition_cost": "3",
+          "remaining_quantity": "3",
+          "remaining_cost": "3"
+        },
+        "steps": [
+          {
+            "sold_base": "2",
+            "base_fee": "1",
+            "gross_quote_proceeds": "4",
+            "quote_fee": "0",
+            "other_fee_quote_cost": "0"
+          }
+        ]
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "allocated_costs": [
+          "3"
+        ],
+        "realized_profits": [
+          "1"
+        ],
+        "total_realized_profit": "1",
+        "remaining_quantity": "0",
+        "remaining_cost": "0"
+      }
+    },
+    {
+      "id": "P0-N-acquire-with-base-fee",
+      "operation": "acquisition",
+      "input": {
+        "gross_base": "100",
+        "gross_quote_cost": "33",
+        "base_fee": "1",
+        "quote_fee": "0",
+        "other_fee_quote_cost": "0"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "acquisition_quantity": "99",
+        "acquisition_cost": "33",
+        "creates_lot": true
+      }
+    },
+    {
+      "id": "acquire-with-quote-fee",
+      "operation": "acquisition",
+      "input": {
+        "gross_base": "2",
+        "gross_quote_cost": "10",
+        "base_fee": "0",
+        "quote_fee": "0.2",
+        "other_fee_quote_cost": "0"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "acquisition_quantity": "2",
+        "acquisition_cost": "10.2",
+        "creates_lot": true
+      }
+    },
+    {
+      "id": "acquire-with-valued-third-asset-fee",
+      "operation": "acquisition",
+      "input": {
+        "gross_base": "2",
+        "gross_quote_cost": "10",
+        "base_fee": "0",
+        "quote_fee": "0",
+        "other_fee_quote_cost": "0.1"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "acquisition_quantity": "2",
+        "acquisition_cost": "10.1",
+        "creates_lot": true
+      }
+    },
+    {
+      "id": "acquire-with-unvalued-third-asset-fee",
+      "operation": "acquisition",
+      "input": {
+        "gross_base": "2",
+        "gross_quote_cost": "10",
+        "base_fee": "0",
+        "quote_fee": "0",
+        "other_fee_quote_cost": null
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "acquisition_quantity": "2",
+        "acquisition_cost": null,
+        "creates_lot": true
+      }
+    },
+    {
+      "id": "fully-fee-consumed-acquisition",
+      "operation": "acquisition",
+      "input": {
+        "gross_base": "1",
+        "gross_quote_cost": "1",
+        "base_fee": "1",
+        "quote_fee": "0",
+        "other_fee_quote_cost": "0"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "acquisition_quantity": "0",
+        "acquisition_cost": null,
+        "creates_lot": false
+      }
+    },
+    {
+      "id": "known-realized-gain",
+      "operation": "realization",
+      "input": {
+        "matched_basis": "6",
+        "gross_quote_proceeds": "8",
+        "quote_fee": "0",
+        "other_fee_quote_cost": "0"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "net_quote_proceeds": "8",
+        "realized_profit": "2",
+        "unavailable_reason": null
+      }
+    },
+    {
+      "id": "known-realized-loss",
+      "operation": "realization",
+      "input": {
+        "matched_basis": "6",
+        "gross_quote_proceeds": "4",
+        "quote_fee": "0",
+        "other_fee_quote_cost": "0"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "net_quote_proceeds": "4",
+        "realized_profit": "-2",
+        "unavailable_reason": null
+      }
+    },
+    {
+      "id": "known-zero-is-not-unknown",
+      "operation": "realization",
+      "input": {
+        "matched_basis": "6",
+        "gross_quote_proceeds": "6",
+        "quote_fee": "0",
+        "other_fee_quote_cost": "0"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "net_quote_proceeds": "6",
+        "realized_profit": "0",
+        "unavailable_reason": null
+      }
+    },
+    {
+      "id": "unknown-basis-null-profit",
+      "operation": "realization",
+      "input": {
+        "matched_basis": null,
+        "gross_quote_proceeds": "8",
+        "quote_fee": "0",
+        "other_fee_quote_cost": "0"
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "net_quote_proceeds": "8",
+        "realized_profit": null,
+        "unavailable_reason": "unknown_basis"
+      }
+    },
+    {
+      "id": "unvalued-fee-null-profit",
+      "operation": "realization",
+      "input": {
+        "matched_basis": "6",
+        "gross_quote_proceeds": "8",
+        "quote_fee": "0",
+        "other_fee_quote_cost": null
+      },
+      "expected": {
+        "algorithm": "strict-lifo-v1",
+        "net_quote_proceeds": null,
+        "realized_profit": null,
+        "unavailable_reason": "unknown_fee_valuation"
+      }
+    }
+  ],
+  "rejections": [
+    {
+      "id": "float-price",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": 2.0,
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected_error": "invalid_input",
+      "rule": "Validate normalized amounts and fee mode before calculation."
+    },
+    {
+      "id": "scientific-price",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2e0",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected_error": "invalid_input",
+      "rule": "Validate normalized amounts and fee mode before calculation."
+    },
+    {
+      "id": "overprecision-price",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2.0000000000000000000000001",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected_error": "invalid_input",
+      "rule": "Validate normalized amounts and fee mode before calculation."
+    },
+    {
+      "id": "rate-one",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2",
+        "fee_rate": "1",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected_error": "invalid_input",
+      "rule": "Validate normalized amounts and fee mode before calculation."
+    },
+    {
+      "id": "negative-reservation",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "-1",
+        "competing_spend": false
+      },
+      "expected_error": "invalid_input",
+      "rule": "Validate normalized amounts and fee mode before calculation."
+    },
+    {
+      "id": "zero-price",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "0",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected_error": "invalid_input",
+      "rule": "Validate normalized amounts and fee mode before calculation."
+    },
+    {
+      "id": "unknown-fee-mode",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2",
+        "fee_rate": "0",
+        "fee_mode": "get",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected_error": "invalid_input",
+      "rule": "Validate normalized amounts and fee mode before calculation."
+    },
+    {
+      "id": "duplicate-lot",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected_error": "invalid_input",
+      "rule": "Reject ambiguous fragment identity."
+    },
+    {
+      "id": "mixed-scope",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-b",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected_error": "invalid_input",
+      "rule": "One account scope per snapshot."
+    },
+    {
+      "id": "cost-without-original-ratio",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "0",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected_error": "invalid_input",
+      "rule": "Original acquisition quantity must be positive."
+    },
+    {
+      "id": "inconsistent-null-cost",
+      "operation": "capacity",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": null
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "price": "2",
+        "fee_rate": "0",
+        "fee_mode": "quote",
+        "minimum_profit": "0",
+        "reserved_base": "0",
+        "competing_spend": false
+      },
+      "expected_error": "invalid_input",
+      "rule": "Original and remaining costs must both be known or both null."
+    },
+    {
+      "id": "insufficient-inventory",
+      "operation": "consume",
+      "input": {
+        "lots": [
+          {
+            "lot_id": "old",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-01T00:00:00.000000Z",
+            "lifo_key": "old",
+            "basis_id": "old",
+            "acquisition_quantity": "5",
+            "acquisition_cost": "5",
+            "remaining_quantity": "5",
+            "remaining_cost": "5"
+          },
+          {
+            "lot_id": "new",
+            "scope_id": "account-a",
+            "base_currency": "XRP",
+            "quote_currency": "USD",
+            "acquired_at": "2026-01-02T00:00:00.000000Z",
+            "lifo_key": "new",
+            "basis_id": "new",
+            "acquisition_quantity": "3",
+            "acquisition_cost": "9",
+            "remaining_quantity": "3",
+            "remaining_cost": "9"
+          }
+        ],
+        "scope_id": "account-a",
+        "base_currency": "XRP",
+        "quote_currency": "USD",
+        "base_debit": "9"
+      },
+      "expected_error": "insufficient_inventory",
+      "rule": "No partial committed result."
+    },
+    {
+      "id": "split-exceeds-inventory",
+      "operation": "split",
+      "input": {
+        "lot": {
+          "lot_id": "root",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "root",
+          "basis_id": "root",
+          "acquisition_quantity": "99",
+          "acquisition_cost": "33",
+          "remaining_quantity": "99",
+          "remaining_cost": "33"
+        },
+        "quantity": "100",
+        "destination_lot_id": "destination",
+        "destination_scope_id": "account-b"
+      },
+      "expected_error": "insufficient_inventory",
+      "rule": "Cannot split more than the fragment owns."
+    },
+    {
+      "id": "split-reuses-identity",
+      "operation": "split",
+      "input": {
+        "lot": {
+          "lot_id": "root",
+          "scope_id": "account-a",
+          "base_currency": "XRP",
+          "quote_currency": "USD",
+          "acquired_at": "2026-01-01T00:00:00.000000Z",
+          "lifo_key": "root",
+          "basis_id": "root",
+          "acquisition_quantity": "99",
+          "acquisition_cost": "33",
+          "remaining_quantity": "99",
+          "remaining_cost": "33"
+        },
+        "quantity": "1",
+        "destination_lot_id": "root",
+        "destination_scope_id": "account-b"
+      },
+      "expected_error": "invalid_input",
+      "rule": "Destination identity must be new."
+    }
+  ]
+}

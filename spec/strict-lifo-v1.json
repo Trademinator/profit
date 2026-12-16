@@ -1,0 +1,18 @@
+{
+  "algorithm": "strict-lifo-v1",
+  "contract_version": 1,
+  "status": "specification_only",
+  "package": "trademinator/profit",
+  "amount_scale": 24,
+  "comparison_scale": 96,
+  "lot_order": ["acquired_at:desc", "lifo_key:bytewise_desc", "lot_id:bytewise_desc"],
+  "selection": "contiguous_profitable_prefix_after_reservations",
+  "profit_comparison": "strict_greater_than",
+  "eligibility_basis": "original_acquisition_cost_and_quantity",
+  "partial_cost": "truncate_after_multiply_then_divide",
+  "final_cost": "all_remaining_fragment_cost",
+  "same_quote_transfer": "preserve_original_basis_pair_and_order",
+  "unknown_cost": "block_eligibility_and_report_null_profit",
+  "observed_debit": "consume_lifo_without_profitability_filter",
+  "legacy_results": "preserve_existing_interpretation"
+}

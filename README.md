@@ -10,10 +10,11 @@ consumption takes the remaining cost so partial sales cannot lose cost basis.
 
 ## Status
 
-P2 implements the shared calculation engine. All 50 P1 numerical examples and 14
-rejection examples are exercised by the PHP tests, together with API checks for
-validation, provenance, transfers, reservations and simulated fills. P3 adds the
-full historical regression comparisons; P4 and P5 integrate Server and Client.
+P3 is complete. The PHP tests include the 50 P1 numerical examples, 14 rejection
+examples, API acceptance checks, 252 frozen historical comparisons and 15 P0
+probes. An independent rational checker and pinned-source verifier preserve the
+historical evidence and check approved numerical corrections. P4 and P5 integrate
+Server and Client.
 
 Installing this package does not change an application's ledger or replay paths.
 The package has no Laravel, SQLite, CCXT, network, clock, environment configuration
@@ -58,12 +59,15 @@ composer validate --strict
 composer install --no-interaction --no-plugins --no-scripts
 composer test
 python3 tools/verify-examples.py
+python3 tools/verify-historical.py
 ```
 
-`php tests/run.php` also works from a source checkout without Composer. The Python
-checker uses exact rational arithmetic independently of PHP BCMath. Neither check
-accesses production data or exchanges. See [validation](docs/VALIDATION-P2.md) for
-the tested scope and limitations.
+`php tests/run.php` and `php tests/historical.php` also work from a source checkout
+without Composer. The Python checkers use exact rational arithmetic independently
+of PHP BCMath. The historical suite runs offline; optional source replay needs
+Git, PDO SQLite and pristine checkouts of the pinned Client/Server revisions.
+See [P3 validation and reproduction](docs/VALIDATION-P3.md) for commands, expected
+differences and limits. No check accesses production data or exchanges.
 
 ## Contract and compatibility
 

@@ -1,0 +1,196 @@
+{
+    "A": {
+        "classification": "preserved_m3_server",
+        "reason": "M4 historically skips the newest ineligible lot; strict LIFO blocks.",
+        "legacy": [
+            "0",
+            0,
+            "5"
+        ],
+        "strict": [
+            "0",
+            false
+        ]
+    },
+    "B": {
+        "classification": "preserved_m3_server",
+        "reason": "M4 historically matches the older lot (gain 6); strict LIFO matches newest (gain 2).",
+        "legacy": [
+            "baseline:new",
+            "2",
+            "2",
+            "6"
+        ],
+        "strict": [
+            "baseline:new",
+            "2",
+            "2"
+        ]
+    },
+    "C": {
+        "classification": "parity",
+        "reason": "Reserve the newest prefix before evaluating capacity.",
+        "legacy": [
+            "8",
+            "5",
+            "0"
+        ],
+        "strict": [
+            "8",
+            "5",
+            "0"
+        ]
+    },
+    "D": {
+        "classification": "parity",
+        "reason": "Quote, base and combined conservative fee bounds.",
+        "legacy": [
+            "8",
+            "7.843137254901960784313725",
+            "0"
+        ],
+        "strict": [
+            "8",
+            "7.843137254901960784313725",
+            "0"
+        ]
+    },
+    "E": {
+        "classification": "parity",
+        "reason": "Unknown newest cost blocks.",
+        "legacy": [
+            "0"
+        ],
+        "strict": [
+            "0"
+        ]
+    },
+    "F": {
+        "classification": "parity",
+        "reason": "Newer differently denominated cost blocks.",
+        "legacy": [
+            "0"
+        ],
+        "strict": [
+            "0"
+        ]
+    },
+    "G": {
+        "classification": "parity",
+        "reason": "Competing spend blocks; evidence detection remains in the caller.",
+        "legacy": [
+            "5",
+            "0"
+        ],
+        "strict": [
+            "5",
+            "0"
+        ]
+    },
+    "H": {
+        "classification": "parity",
+        "reason": "Exact break-even after quote fees blocks.",
+        "legacy": [
+            "0",
+            0
+        ],
+        "strict": [
+            "0",
+            false
+        ]
+    },
+    "I": {
+        "classification": "policy_input_difference",
+        "reason": "Zero minimum allows the fill; exact 1% minimum blocks. Server historically supplies zero.",
+        "legacy": [
+            "1",
+            "0",
+            1
+        ],
+        "strict": [
+            "1",
+            "0",
+            true
+        ]
+    },
+    "J": {
+        "classification": "preserved_server",
+        "reason": "M4 rounds unit cost first; multiply-before-divide preserves Server gain.",
+        "legacy": [
+            "0.75",
+            "0.75",
+            "18.935757575757575757575758",
+            "18.935757575757575757575760"
+        ],
+        "strict": [
+            "0.75",
+            "18.935757575757575757575758"
+        ]
+    },
+    "K": {
+        "classification": "preserved_m3",
+        "reason": "M4 rounds unit cost and admits an exact-threshold fill; strict LIFO blocks.",
+        "legacy": [
+            "0",
+            "1"
+        ],
+        "strict": [
+            "0",
+            false
+        ]
+    },
+    "L": {
+        "classification": "approved_basis_correction",
+        "reason": "Final consumption takes remaining cost; realized profit equals cash change on closure.",
+        "legacy": [
+            3,
+            "0",
+            "0.000000000000000000000001"
+        ],
+        "strict": [
+            "3.07068",
+            "0"
+        ]
+    },
+    "M": {
+        "classification": "approved_basis_correction",
+        "reason": "Both sequences now realize 1.459455. Profit comparison is equal; application ranking is not integrated here.",
+        "legacy": [
+            "1.459455000000000000000001",
+            "1.459455000000000000000000",
+            "split",
+            []
+        ],
+        "strict": [
+            "1.459455",
+            "1.459455",
+            0
+        ]
+    },
+    "N": {
+        "classification": "approved_transfer_correction",
+        "reason": "Retain original quantity/cost and all remaining cost; exact 2% threshold blocks.",
+        "legacy": [
+            "33",
+            "32.999999999999999999999967",
+            "98.019801980198019801980198"
+        ],
+        "strict": [
+            "33",
+            "33",
+            "0"
+        ]
+    },
+    "O": {
+        "classification": "approved_transfer_correction",
+        "reason": "Exact break-even blocks before and after transfer; no reconstructed unit cost.",
+        "legacy": [
+            "0",
+            "97.058823529411764705882352"
+        ],
+        "strict": [
+            "0",
+            "0"
+        ]
+    }
+}

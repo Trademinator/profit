@@ -2,9 +2,10 @@
 
 P1 adopts M3's strict LIFO contract and creates the Composer package scaffold.
 P2 implements the shared PHP algorithms and checks them against the P1 acceptance
-vectors. Full automated historical comparisons are P3; application integrations
-are P4 and P5. The acceptance vectors deliberately
-describe the intended corrected results, not every legacy result.
+vectors. P3 adds automated historical comparisons and pinned-source verification;
+application integrations are P4 and P5. The acceptance vectors deliberately
+describe the intended corrected results, not every legacy result. See the
+[P3 validation record](VALIDATION-P3.md) for reproduced evidence and scope.
 
 ## Sources
 
@@ -16,7 +17,8 @@ The source of the behavioral baseline is the P0 audit dated 16 December 2026:
   [transfers](https://github.com/Trademinator/client/blob/d14c93888c3d4ccb30e6e69b4b5da3232c8d3f0d/m3/Transfers.php#L166-L214).
 - Server `cad5737da76bb7dda71630224aa7c04d9ca64cc4`:
   [replay SELL and consumption](https://github.com/Trademinator/server/blob/cad5737da76bb7dda71630224aa7c04d9ca64cc4/app/Domain/Intelligence/TournamentBalanceReplay.php#L185-L274).
-- P0 audit and its reproducible script remain separate, unchanged evidence.
+- P0 audit remains historical evidence; the unchanged reproducible script is
+  retained in `tests/historical/p0-audit.php` alongside captured legacy outputs.
 
 Packaging follows the [Composer schema](https://getcomposer.org/doc/04-schema.md).
 Decimal arithmetic follows the [PHP BCMath string model](https://www.php.net/manual/en/book.bc.php).
@@ -50,7 +52,8 @@ exact threshold. `K` is solely the unallocated money owned by that fragment.
 - Order planners must retain conservative reservation semantics, exchange limits,
   account reconciliation and execution authorization.
 - Historical M4 replay remains `m4-paper-v1`. Existing Server manifests and saved
-  results remain historical evidence. P1 and P2 neither edit nor replay them.
+  results remain historical evidence. P3 reruns synthetic P0 fixtures only; it does
+  not edit or recalculate saved application results.
 
 ## Milestones
 
@@ -59,12 +62,12 @@ exact threshold. `K` is solely the unallocated money owned by that fragment.
 | P0 | Audit existing implementations and discrepancies | Completed previously |
 | P1 | Composer package scaffold and mathematical specification | Complete |
 | P2 | Implement the shared PHP algorithms | Complete |
-| P3 | Automated tests and historical regression comparisons | Planned |
+| P3 | Automated tests and historical regression comparisons | Complete |
 | P4 | Server integration | Planned |
 | P5 | Client integration | Planned |
 | P6 | Remove redundant active implementations and verify parity | Planned |
 | P7 | Release 1.0.0 | Planned |
 
 No database migration, Artisan command, application Composer update, queue restart,
-or live deployment is needed for P2. The PHP acceptance tests do not establish
+or live deployment is needed for P3. Package regression tests do not establish
 Server/Client integration parity; that work remains in the later milestones.

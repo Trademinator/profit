@@ -14,7 +14,12 @@
         }
     },
     "scripts": {
-        "test": "@php tests/run.php"
+        "test": [
+            "@php tests/run.php",
+            "@php tests/historical.php"
+        ],
+        "test:historical": "@php tests/historical.php",
+        "test:historical-sources": "@php tools/compare-historical.php"
     },
     "config": {
         "sort-packages": true,

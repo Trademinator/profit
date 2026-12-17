@@ -10,12 +10,15 @@ consumption takes the remaining cost so partial sales cannot lose cost basis.
 
 ## Status
 
-P3 is complete. The PHP tests include the 50 P1 numerical examples, 14 rejection
-examples, API acceptance checks, 252 frozen historical comparisons and 15 P0
-probes. An independent rational checker and pinned-source verifier preserve the
-historical evidence and check approved numerical corrections. P4 and P5 integrate
-Server and Client. P6 removes remaining duplicate active calculations in the
-application patches and verifies both integrations against this package source.
+Version **1.0.0** is the first stable release (P7). P0 through P6 are complete;
+Client and Server use the shared `strict-lifo-v1` implementation. The public API
+and production arithmetic are unchanged from the validated P3/P6 sources.
+
+The PHP tests cover 50 numerical examples, 14 rejection examples, API acceptance,
+252 frozen historical comparisons and 15 P0 probes (11,799 assertions). Separate
+exact-rational checkers verify the approved numerical corrections. Integration
+parity covers 1,024 Client/Server scenarios and 2,628 exact receipt replays.
+See the [release notes and upgrade procedure](CHANGELOG.md).
 
 Installing this package does not change an application's ledger or replay paths.
 The package has no Laravel, SQLite, CCXT, network, clock, environment configuration
@@ -24,6 +27,18 @@ or order-submission dependency. All monetary inputs are decimal strings.
 ## Usage
 
 Requires PHP 8.3 or later in the PHP 8 series, BCMath and Composer 2.
+
+```bash
+composer require trademinator/profit:1.0.0
+```
+
+The version comes from the immutable Git tag `v1.0.0`; `composer.json` deliberately
+does not hardcode a package version. If the package is not available through your
+registry, configure this repository explicitly before requiring it:
+
+```bash
+composer config repositories.trademinator-profit vcs https://github.com/Trademinator/profit.git
+```
 
 ```php
 use Composer\InstalledVersions;
@@ -87,3 +102,10 @@ See [P6 validation](docs/VALIDATION-P6.md) for coverage and historical boundarie
 
 `strict-lifo-v1` is provenance, not a configurable algorithm switch. Existing M4
 results and old Server manifests retain their original interpretation.
+
+The documented public API and `strict-lifo-v1` numerical contract form the 1.x
+compatibility promise. Intentional changes to that financial contract require a
+new algorithm identity and an explicit migration; `Internal` classes are private.
+Semver compatibility does not make two package revisions interchangeable in saved
+receipts or frozen application policies. Keep the exact Composer version and
+commit with each capture, and never move or replace a published release tag.

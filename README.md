@@ -29,7 +29,7 @@ or order-submission dependency. All monetary inputs are decimal strings.
 Requires PHP 8.3 or later in the PHP 8 series, BCMath and Composer 2.
 
 ```bash
-composer require trademinator/profit:1.0.0
+composer require "trademinator/profit:^1.0"
 ```
 
 The version comes from the immutable Git tag `v1.0.0`; `composer.json` deliberately

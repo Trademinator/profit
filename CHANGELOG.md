@@ -39,11 +39,15 @@ Use the same stable version and commit in both applications and every Server
 worker. In a development checkout of each application, update only this package:
 
 ```bash
-composer require trademinator/profit:1.0.0 --no-update
+composer require "trademinator/profit:^1.0" --no-update
 composer update trademinator/profit --minimal-changes --no-interaction --no-scripts
 composer validate --strict
 composer show trademinator/profit
 ```
+
+The manifest allows compatible stable 1.x releases; the lockfile pins the exact
+version and commit. Always deploy matching locks, including after a later 1.x
+update. This avoids Composer strict-validation warnings for exact 1.x constraints.
 
 Commit both `composer.json` and `composer.lock` after running the application
 tests and `php tools/compare-integrations.php /path/to/client /path/to/server`

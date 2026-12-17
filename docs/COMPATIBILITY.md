@@ -63,11 +63,13 @@ exact threshold. `K` is solely the unallocated money owned by that fragment.
 | P1 | Composer package scaffold and mathematical specification | Complete |
 | P2 | Implement the shared PHP algorithms | Complete |
 | P3 | Automated tests and historical regression comparisons | Complete |
-| P4 | Server integration | Planned |
-| P5 | Client integration | Planned |
-| P6 | Remove redundant active implementations and verify parity | Planned |
+| P4 | Server integration | Delivered as application patch |
+| P5 | Client integration | Delivered as application patch |
+| P6 | Remove redundant active implementations and verify parity | Complete; application patches required |
 | P7 | Release 1.0.0 | Planned |
 
-No database migration, Artisan command, application Composer update, queue restart,
-or live deployment is needed for P3. Package regression tests do not establish
-Server/Client integration parity; that work remains in the later milestones.
+P6 adds cross-application parity checks; see [validation](VALIDATION-P6.md).
+P6 changes no package production arithmetic or application dependency locks and
+requires no new database migration. Deploy the three patches through each
+repository's normal process. The tests do not establish live exchange execution
+parity or recalculate saved production results.

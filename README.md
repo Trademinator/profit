@@ -14,7 +14,8 @@ P3 is complete. The PHP tests include the 50 P1 numerical examples, 14 rejection
 examples, API acceptance checks, 252 frozen historical comparisons and 15 P0
 probes. An independent rational checker and pinned-source verifier preserve the
 historical evidence and check approved numerical corrections. P4 and P5 integrate
-Server and Client.
+Server and Client. P6 removes remaining duplicate active calculations in the
+application patches and verifies both integrations against this package source.
 
 Installing this package does not change an application's ledger or replay paths.
 The package has no Laravel, SQLite, CCXT, network, clock, environment configuration
@@ -68,6 +69,13 @@ of PHP BCMath. The historical suite runs offline; optional source replay needs
 Git, PDO SQLite and pristine checkouts of the pinned Client/Server revisions.
 See [P3 validation and reproduction](docs/VALIDATION-P3.md) for commands, expected
 differences and limits. No check accesses production data or exchanges.
+
+For P6, install the locked dependencies in Client (P5 + P6) and Server (P4 + P6),
+then run `composer test:integrations -- /path/to/client /path/to/server` from this
+checkout. The two applications run in separate PHP processes with their own
+autoloaders. Package identity and installed PHP source hashes must match. The
+manual **Client and Server profit parity** workflow accepts the application refs.
+See [P6 validation](docs/VALIDATION-P6.md) for coverage and historical boundaries.
 
 ## Contract and compatibility
 

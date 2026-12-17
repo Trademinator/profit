@@ -19,7 +19,8 @@
             "@php tests/historical.php"
         ],
         "test:historical": "@php tests/historical.php",
-        "test:historical-sources": "@php tools/compare-historical.php"
+        "test:historical-sources": "@php tools/compare-historical.php",
+        "test:integrations": "@php tools/compare-integrations.php"
     },
     "config": {
         "sort-packages": true,

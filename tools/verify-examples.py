@@ -1,5 +1,5 @@
 """Independent exact-rational checks of P1 acceptance data; not a PHP calculator."""
-import json,re
+import json,re,sys
 from copy import deepcopy
 from datetime import datetime
 from fractions import Fraction as F
@@ -9,10 +9,23 @@ ROOT=Path(__file__).resolve().parents[1]
 V=json.loads((ROOT/'spec/vectors.json').read_text())
 SCALE=10**24
 ALG='strict-lifo-v1'
+if sys.argv[1:] == ['--v2']:
+    changes=json.loads((ROOT/'spec/vectors-v2-overrides.json').read_text())
+    assert changes['inherited_algorithm']==V['algorithm']=='strict-lifo-v1'
+    assert changes['algorithm']=='strict-lifo-v2'
+    assert set(changes['cases'])=={'bytewise-order-for-numeric-looking-keys'}
+    assert sum(c['id'] in changes['cases'] for c in V['cases'])==1
+    ALG=changes['algorithm']
+    for case in V['cases']:
+        case['expected']['algorithm']=ALG
+        case['expected']=changes['cases'].get(case['id'],case['expected'])
+elif sys.argv[1:]:
+    raise SystemExit('Usage: python3 tools/verify-examples.py [--v2]')
 class Invalid(ValueError): pass
 class Insufficient(ValueError): pass
 
 def amount(x):
+    if ALG=='strict-lifo-v2' and isinstance(x,str) and (len(x)>89 or len(x.partition('.')[0])>64): raise Invalid('decimal size')
     if not isinstance(x,str) or not re.fullmatch(r'(0|[1-9][0-9]*)(\.[0-9]{1,24})?',x): raise Invalid('decimal')
     return F(x)
 def trunc(x): return F(x.numerator*SCALE//x.denominator,SCALE)
@@ -46,6 +59,16 @@ def inventory(request):
         if lot['lot_id'] in seen: raise Invalid('duplicate')
         seen.add(lot['lot_id'])
         if lot['scope_id']!=request['scope_id'] or lot['base_currency']!=request['base_currency']: raise Invalid('scope')
+    if ALG=='strict-lifo-v2':
+        groups={}
+        for lot in lots:
+            numeric=re.fullmatch(r'[0-9]+',lot['lifo_key']) is not None
+            at=lot['acquired_at']
+            if at in groups and groups[at]!=numeric: raise Invalid('mixed ordering keys')
+            groups[at]=numeric
+        # Python arbitrary-precision integers provide an oracle independent of PHP padding.
+        return sorted(lots,key=lambda l:(l['acquired_at'],
+            int(l['lifo_key']) if groups[l['acquired_at']] else l['lifo_key'],l['lot_id']),reverse=True)
     return sorted(lots,key=lambda l:(l['acquired_at'],l['lifo_key'],l['lot_id']),reverse=True)
 
 def capacity(r):
@@ -148,7 +171,7 @@ for case in V['rejections']:
         actual='invalid_input' if isinstance(e,Invalid) else 'insufficient_inventory'
         assert actual==case['expected_error'],case['id']
     else: raise AssertionError(case['id'])
-print(f"PASS: {len(V['cases'])} exact-rational numerical examples, {len(V['rejections'])} rejection examples, immutable inputs and cost conservation.")
+print(f"PASS: {ALG}: {len(V['cases'])} exact-rational numerical examples, {len(V['rejections'])} rejection examples, immutable inputs and cost conservation.")
 # Transfer metamorphic checks: transport does not move the profit threshold.
 root=next(c for c in V['cases'] if c['id']=='whole-transfer-preserves-cost')['input']['lot']
 source=root; destinations=[]
@@ -160,3 +183,18 @@ for l in destinations:
     out=capacity(dict(lots=[l],scope_id='account-b',base_currency='XRP',quote_currency='USD',price='0.34',fee_rate='0.02',fee_mode='base',minimum_profit='0',reserved_base='0',competing_spend=False))
     assert out['sell_quantity']=='0'
 print('PASS: repeated partial transfers conserve 33 cost / 99 quantity and preserve exact break-even blocking.')
+if ALG=='strict-lifo-v2':
+    maximum='9'*64+'.'+'9'*24
+    assert amount(maximum)==F(maximum)
+    for oversized in ('1'+'0'*64, '1'+'0'*64+'.'+'9'*23, '9'*(2*1024*1024)):
+        try: amount(oversized)
+        except Invalid: pass
+        else: raise AssertionError('integer input limit')
+    tiny='0.000000000000000000000001'; two_tiny='0.000000000000000000000002'
+    rounding_lot=deepcopy(root)|dict(acquisition_quantity='3',remaining_quantity='3',acquisition_cost=two_tiny,remaining_cost=two_tiny)
+    step=dict(sold_base='1',base_fee='0',gross_quote_proceeds=tiny,quote_fee='0',other_fee_quote_cost='0')
+    result=sequence(dict(lot=rounding_lot,steps=[step,step,step]))
+    assert result['allocated_costs']==['0','0',two_tiny]
+    assert result['realized_profits']==[tiny,tiny,'-'+tiny]
+    assert result['total_realized_profit']==tiny
+    print('PASS: bounded decimal inputs and the final-fragment rounding loss independently verified.')

@@ -77,18 +77,7 @@ final class Input
                 $seen[$key] = true;
                 $lots[] = $lot;
             }
-            usort($lots, static function (array $a, array $b): int {
-                foreach (['acquired_at', 'lifo_key', 'lot_id'] as $field) {
-                    $order = strcmp($b[$field], $a[$field]);
-                    if ($order !== 0) {
-                        return $order;
-                    }
-                }
-
-                return 0;
-            });
-
-            return $lots;
+            return LotOrder::newest($lots);
         }
         if ($type === 'timestamp') {
             if (!is_string($value)

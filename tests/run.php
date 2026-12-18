@@ -112,6 +112,19 @@ function runVector(Calculator $calculator, array $case): array
 }
 
 $vectors = json_decode(file_get_contents(dirname(__DIR__).'/spec/vectors.json'), true, 512, JSON_THROW_ON_ERROR);
+$overrides = json_decode(file_get_contents(dirname(__DIR__).'/spec/vectors-v2-overrides.json'), true, 512, JSON_THROW_ON_ERROR);
+same('strict-lifo-v2', Algorithm::ID, 'current algorithm');
+same(2, Algorithm::CONTRACT_VERSION, 'current contract version');
+same(Algorithm::ID, $overrides['algorithm'], 'override algorithm');
+same($vectors['algorithm'], $overrides['inherited_algorithm'], 'frozen vector algorithm');
+same(['bytewise-order-for-numeric-looking-keys'], array_keys($overrides['cases']), 'only approved numerical change');
+same(1, count(array_filter($vectors['cases'], static fn (array $case): bool => isset($overrides['cases'][$case['id']]))), 'override exists exactly once');
+foreach ($vectors['cases'] as &$case) {
+    // Preserve v1 evidence on disk; v2 changes only identity and the explicit case above.
+    $case['expected']['algorithm'] = Algorithm::ID;
+    $case['expected'] = $overrides['cases'][$case['id']] ?? $case['expected'];
+}
+unset($case);
 $originalScale = bcscale();
 try {
     // Deliberately vary host state. Production code must never use or alter it.
@@ -140,7 +153,7 @@ same('1', $result['inputs']['price'], 'normalized decimal input');
 same('quote', $result['inputs']['fee_mode'], 'normalized SELL mode');
 $lots = [lot(['lot_id' => '9', 'lifo_key' => '9']), lot(['lot_id' => '10', 'lifo_key' => '10'])];
 same($calculator->capacity(capacityRequest(['lots' => $lots])), $calculator->capacity(capacityRequest(['lots' => array_reverse($lots)])), 'permutation including envelope');
-same('9', $calculator->consume(inventory($lots) + ['base_debit' => '1'])['matches'][0]['lot_id'], 'numeric-looking keys sorted bytewise');
+same('10', $calculator->consume(inventory($lots) + ['base_debit' => '1'])['matches'][0]['lot_id'], 'numeric keys sorted with automatic padding');
 
 // A profitable difference at the 48th fractional place must not become equality.
 $nearOne = '1.000000000000000000000001';
@@ -262,5 +275,5 @@ $dust = $calculator->syntheticSale(array_replace($synthetic, [
 ]));
 same(false, $dust['filled'], 'positive economic price can truncate gross proceeds to zero');
 
-echo 'PASS: '.count($vectors['cases']).' P1 numerical vectors and '.count($vectors['rejections'])." rejection vectors at four BCMath scales.\n";
+echo 'PASS: '.count($vectors['cases']).' inherited numerical vectors with the explicit v2 ordering correction and '.count($vectors['rejections'])." rejection vectors at four BCMath scales.\n";
 echo "PASS: $assertions assertions, including API validation, provenance, transfers, reservations and synthetic fills.\n";

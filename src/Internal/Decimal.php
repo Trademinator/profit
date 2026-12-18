@@ -12,8 +12,14 @@ final class Decimal
 {
     public static function input(mixed $value, string $path): string
     {
-        if (!is_string($value) || preg_match('/\A(0|[1-9][0-9]*)(\.[0-9]{1,24})?\z/', $value) !== 1) {
-            throw new InvalidInput("$path must be a nonnegative decimal string with at most 24 fractional digits.");
+        // Reject oversized strings before regex work, normalization or BCMath.
+        // This is an input bound; intermediate products retain their full precision.
+        if (!is_string($value)
+            || strlen($value) > Algorithm::MAX_INTEGER_DIGITS + 1 + Algorithm::AMOUNT_SCALE
+            || strcspn($value, '.') > Algorithm::MAX_INTEGER_DIGITS
+            || preg_match('/\A(0|[1-9][0-9]*)(\.[0-9]{1,24})?\z/', $value) !== 1) {
+            throw new InvalidInput("$path must be a nonnegative decimal string with at most "
+                .Algorithm::MAX_INTEGER_DIGITS.' integer digits and '.Algorithm::AMOUNT_SCALE.' fractional digits.');
         }
 
         return self::format($value);

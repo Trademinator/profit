@@ -34,6 +34,10 @@ final readonly class Calculator
         ]);
     }
 
+    /**
+     * Original-ratio eligibility, not a guarantee of gain after final-basis rounding.
+     * syntheticSale() also checks modeled proceeds against the allocated basis.
+     */
     public function capacity(mixed $input): array
     {
         $r = Input::inventory($input, [
@@ -49,6 +53,12 @@ final readonly class Calculator
         $r = Input::inventory($input, ['base_debit' => 'decimal']);
 
         return $this->result('consume', $r, self::consumeData($r['lots'], $r['base_debit'], $r['quote_currency']));
+    }
+
+    /** Validate a complete inventory and return its normalized lots in newest-first order. */
+    public function orderedLots(mixed $input): array
+    {
+        return Input::inventory($input, [])['lots'];
     }
 
     public function split(mixed $input): array

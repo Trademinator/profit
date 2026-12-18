@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       client_ref:
-        description: Client ref containing P5 and P6
+        description: Client ref with matching Profit v2 dependency and adapter
         required: true
         default: main
       server_ref:
-        description: Server ref containing P4 and P6
+        description: Server ref with matching Profit v2 dependency and adapter
         required: true
         default: main
 
@@ -23,23 +23,23 @@ jobs:
       matrix:
         php: ['8.4', '8.5']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, resolved 2026-12-18
         with:
           path: profit
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, resolved 2026-12-18
         with:
           repository: Trademinator/client
           ref: ${{ inputs.client_ref }}
           path: client
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, resolved 2026-12-18
         with:
           repository: Trademinator/server
           ref: ${{ inputs.server_ref }}
           path: server
           persist-credentials: false
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2, resolved 2026-12-18
         with:
           php-version: ${{ matrix.php }}
           extensions: bcmath, curl, dom, gmp, intl, mbstring, pcntl, pdo_sqlite, zip

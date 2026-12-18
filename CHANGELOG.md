@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.0.0 — 2026-12-18
+
+- Bound decimal inputs to 64 integer digits and 24 fractional digits, rejecting
+  excessive length before regex scanning and BCMath. Arithmetic and output values
+  remain exact; this is not a limit on identifier lengths or total request size.
+- Pin every external GitHub Action to its resolved commit in both workflows.
+- Clarify that provenance is caller-declared and capacity is not a final-profit
+  guarantee; add tests for malformed/oversized inputs, provenance format, and
+  rounding residue that makes a modeled final sale unprofitable.
+
+- Introduce `strict-lifo-v2` (contract version 2). Within each equal-timestamp
+  group, numeric `lifo_key` values sort using temporary zero-padding to the maximum
+  original key length plus one. This changes precedence for unpadded sequences
+  such as `9` and `10`, and treats leading-zero variants as equal numeric keys.
+- Preserve original keys in receipts and transfer fragments. Keep text-key and
+  final fragment-ID ordering bytewise. Reject mixed numeric/text keys at the
+  same timestamp rather than infer their relative acquisition sequence.
+- Preserve frozen v1 vectors and historical evidence; add explicit v2 expected
+  differences, regression coverage and an independent numeric-order oracle.
+- Add `Calculator::orderedLots()` so application ledger adapters can validate
+  and order complete inventories through the same package rule. It returns
+  normalized lots without creating a financial receipt.
+- Client and Server adoption requires the matching application patches and
+  `trademinator/profit:^2.0` locks. Rebuild active Client carry balances from their
+  original archives; retain archived receipts and use fresh Server comparison
+  cohorts. See [v2 details](docs/SPECIFICATION-V2.md).
+
 ## 1.0.0 — 2026-12-16
 
 First stable release of `trademinator/profit`, completing P7. This release

@@ -1,5 +1,8 @@
 # Strict LIFO mathematical contract
 
+This is the preserved v1 contract. The current implementation follows the
+[v2 amendment](SPECIFICATION-V2.md), including automatic numeric-key padding.
+
 **P1 · 16 December 2026 · `strict-lifo-v1` · contract version 1**
 
 This document is normative for P2, implemented by the [PHP API](API.md).

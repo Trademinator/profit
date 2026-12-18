@@ -7,7 +7,10 @@ namespace Trademinator\Profit;
 use Trademinator\Profit\Exception\InvalidInput;
 use Trademinator\Profit\Internal\Input;
 
-/** Provenance supplied by the adapter; the mathematical core never reads Git or disk. */
+/**
+ * Caller-declared provenance, validated for format only; not an execution attestation.
+ * The mathematical core never reads Git, installed files or disk to verify this claim.
+ */
 final readonly class PackageRevision
 {
     public string $version;

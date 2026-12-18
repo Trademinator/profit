@@ -1,7 +1,8 @@
 # trademinator/profit
 
 Pure PHP calculations for Trademinator inventory, acquisition cost and realized
-profit. **M3 strict LIFO is the canonical rule**, identified as `strict-lifo-v1`.
+profit. **Strict LIFO is the canonical rule**. Version 2.0 uses
+`strict-lifo-v2`, adding automatic numeric ordering-key padding.
 
 Prospective SELL capacity scans newest inventory first and stops at the first
 unknown cost, incompatible quote or insufficient profit. Observed sales consume
@@ -12,14 +13,17 @@ consumption takes the remaining cost so partial sales cannot lose cost basis.
 
 ## Status
 
-Version **1.0.0** is the first stable release (P7). P0 through P6 are complete;
-Client and Server use the shared `strict-lifo-v1` implementation. The public API
-and production arithmetic are unchanged from the validated P3/P6 sources.
+Version **1.0.0** was the first stable release (P7), using `strict-lifo-v1`.
+Version **2.0.0** introduces a new financial contract: equal-time
+numeric keys are padded for comparison to the longest key length plus one, and
+decimal inputs are bounded. See [the v2 contract and migration](docs/SPECIFICATION-V2.md).
+Applying this package patch does not upgrade Client or Server dependency locks.
 
-The PHP tests cover 50 numerical examples, 14 rejection examples, API acceptance,
-252 frozen historical comparisons and 15 P0 probes (11,799 assertions). Separate
-exact-rational checkers verify the approved numerical corrections. Integration
-parity covers 1,024 Client/Server scenarios and 2,628 exact receipt replays.
+The PHP tests cover 50 inherited numerical examples with one explicit v2 ordering
+correction, 14 rejection examples, API acceptance, 252 frozen historical comparisons,
+15 P0 probes, numeric-padding and audit regressions (13,126 assertions). Separate
+exact-rational checkers verify both v1 and v2 expectations. Integration validation covers 1,024 Client/Server scenarios and 2,628 exact receipt
+replays with matching v2 installations.
 See the [release notes and upgrade procedure](CHANGELOG.md).
 
 Installing this package does not change an application's ledger or replay paths.
@@ -30,8 +34,12 @@ or order-submission dependency. All monetary inputs are decimal strings.
 
 Requires PHP 8.3 or later in the PHP 8 series, BCMath and Composer 2.
 
+Upgrade Client and Server together using the matching application patches.
+Preserve old captures with their original package identity; start fresh comparison
+cohorts for v2.
+
 ```bash
-composer require "trademinator/profit:^1.0"
+composer require "trademinator/profit:^2.0"
 ```
 
 Composer reads the version from the installed Git tag.
@@ -65,13 +73,18 @@ Every operation returns the algorithm ID, package version and full commit,
 normalized inputs, and its result. The adapter must supply truthful provenance;
 missing or abbreviated references are rejected. Never label modified working-tree
 code with an unchanged release reference.
+These metadata fields are declarations, not proof of which code executed. The
+calculator validates their format and does not inspect installed files or Git.
 
 See the [PHP API](docs/API.md) for all request fields, complete inventory examples,
 fee normalization, returned lots and errors. Capacity is a mathematical result,
 not an order authorization. Exchange limits, execution sequencing, reconciled
 evidence and fee selection remain with the application.
+Positive capacity alone does not guarantee profit after final rounding. For a
+modeled fill, check `syntheticSale()['filled']`; final basis residue may produce
+`quantized_margin_not_met`. Actual fills must still be recorded through `sale()`.
 
-## How strict LIFO works in 1.0.1
+## How strict LIFO works
 
 A **lot** is a record of one purchase and how much of it you still hold.
 **Last in, first out (LIFO)** means starting with the most recent purchase.
@@ -231,8 +244,11 @@ In PHP, `'price' => '950'` gives the key named `price` the value `'950'`.
 The `+` operator here combines arrays. The left side keeps its value if a
 key appears twice. We reuse `$wallet` so each purchase carries its own wallet
 and currency information. All listed fields are required for their respective
-calls. Use decimal strings like `'10'` and `'0.0025'`, with at most 24 decimal
-places. Omit currency symbols, thousands separators and percent signs.
+calls. Use decimal strings like `'10'` and `'0.0025'`, with at most **64 integer
+digits and 24 decimal places**. Oversized decimal inputs are rejected before
+BCMath; intermediate products retain full precision. Omit currency symbols,
+thousands separators and percent signs. See the [input range](docs/SPECIFICATION-V2.md#decimal-input-size)
+for handling a derived result that exceeds the next request's input limit.
 
 | Inventory key | Plain meaning |
 | --- | --- |
@@ -253,7 +269,7 @@ across results because its list position can change.
 | `lot_id` | Unique name for this piece of inventory. |
 | `basis_id` | Identifies the original purchase that established the cost. Pieces of a split lot keep this ID. |
 | `acquired_at` | When you acquired it, in UTC with six fractional digits and a final `Z`. |
-| `lifo_key` | Tie-breaker for purchases at exactly the same time. Use padded strings such as `'0002'` for sequence numbers. |
+| `lifo_key` | Tie-breaker for purchases at exactly the same time. Digit-only strings are automatically padded for comparison to the longest key length plus one; `'10'` precedes `'9'`. Text keys stay bytewise. Do not mix numeric and text keys at one timestamp. |
 | `acquisition_quantity` | Original BTC received after BTC fees. This stays fixed. |
 | `acquisition_cost` | Total original CAD paid, including CAD fees and other fees valued in CAD. For the second purchase enter `'9768'`, not the unit price `'888'`. |
 | `remaining_quantity` | BTC still held in this lot. It starts at the original amount for a fresh purchase. |
@@ -278,8 +294,13 @@ and dates. If `creates_lot` is false, there are no net units to store.
 
 1. **Validate and sort.** Validate the entire request before checking any lot.
    Sort newest first by `acquired_at`, then descending `lifo_key`, then
-   descending `lot_id`. Both tie-breakers compare strings byte by byte.
-   Invalid input raises an exception.
+   descending `lot_id`. For equal-time numeric keys, calculate **n** as the
+   longest original key length and temporarily left-pad all keys to **n + 1**.
+   For example, `9`, `10`, `100` compare as `0009`, `0010`, `0100`, giving
+   the order `100`, `10`, `9`. Stored and returned keys remain unchanged.
+   Text keys and the final `lot_id` tie-breaker compare byte by byte. Numeric
+   aliases such as `9` and `009` tie by `lot_id`. Mixed numeric/text groups at
+   one timestamp are invalid. Invalid input raises an exception.
 2. **Account for commitments.** A competing spend or a reservation larger
    than the inventory returns zero with `competing_spend` or
    `reservation_exceeds_inventory`. Otherwise skip reserved units from the
@@ -340,37 +361,41 @@ composer validate --strict
 composer install --no-interaction --no-plugins --no-scripts
 composer test
 python3 tools/verify-examples.py
+python3 tools/verify-examples.py --v2
 python3 tools/verify-historical.py
 ```
 
-`php tests/run.php` and `php tests/historical.php` also work from a source checkout
-without Composer. The Python checkers use exact rational arithmetic independently
+`php tests/run.php`, `php tests/padding.php`, `php tests/audit.php` and `php tests/historical.php` also
+work from a source checkout without Composer. The Python checkers use exact rational arithmetic independently
 of PHP BCMath. The historical suite runs offline; optional source replay needs
 Git, PDO SQLite and pristine checkouts of the pinned Client/Server revisions.
 See [P3 validation and reproduction](docs/VALIDATION-P3.md) for commands, expected
 differences and limits. No check accesses production data or exchanges.
 
-For P6, install the locked dependencies in Client (P5 + P6) and Server (P4 + P6),
-then run `composer test:integrations -- /path/to/client /path/to/server` from this
-checkout. The two applications run in separate PHP processes with their own
+For v2 application verification, first migrate both adapters and install matching
+v2 dependency locks in Client and Server, then run
+`composer test:integrations -- /path/to/client /path/to/server` from this checkout.
+The two applications run in separate PHP processes with their own
 autoloaders. Package identity and installed PHP source hashes must match. The
 manual **Client and Server profit parity** workflow accepts the application refs.
 See [P6 validation](docs/VALIDATION-P6.md) for coverage and historical boundaries.
 
 ## Contract and compatibility
 
-- [Mathematical specification](docs/SPECIFICATION.md)
+- [Current v2 mathematical contract](docs/SPECIFICATION-V2.md)
+- [Preserved v1 mathematical specification](docs/SPECIFICATION.md)
 - [Compatibility and milestones](docs/COMPATIBILITY.md)
-- [Algorithm manifest](spec/strict-lifo-v1.json)
-- [P1 acceptance examples](spec/vectors.json) and [schema](spec/vectors.schema.json)
+- [Current algorithm manifest](spec/strict-lifo-v2.json)
+- [Frozen P1 acceptance examples](spec/vectors.json), [schema](spec/vectors.schema.json) and [v2 differences](spec/vectors-v2-overrides.json)
 - [Original P1 validation record](docs/VALIDATION.md)
+- [December 2026 audit resolution](docs/AUDIT-2026-12.md)
 
-`strict-lifo-v1` is provenance, not a configurable algorithm switch. Existing M4
-results and old Server manifests retain their original interpretation.
+`strict-lifo-v2` is provenance, not a configurable algorithm switch. Existing v1,
+M4 results and old Server manifests retain their original interpretation.
 
 The documented public API and `strict-lifo-v1` numerical contract form the 1.x
-compatibility promise. Intentional changes to that financial contract require a
-new algorithm identity and an explicit migration; `Internal` classes are private.
+compatibility promise. The v2 ordering change uses a new algorithm identity and
+ships as 2.0.0 and requires explicit migration; `Internal` classes are private.
 Semver compatibility does not make two package revisions interchangeable in saved
 receipts or frozen application policies. Keep the exact Composer version and
 commit with each capture, and never move or replace a published release tag.

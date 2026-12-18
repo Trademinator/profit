@@ -6,6 +6,7 @@ require __DIR__.'/../tests/bootstrap.php';
 require __DIR__.'/../tests/integration/fixtures.php';
 
 use Trademinator\Profit\Calculator;
+use Trademinator\Profit\Algorithm;
 use Trademinator\Profit\PackageRevision;
 
 /** Separate processes preserve each application's own Composer installation and provenance. */
@@ -44,7 +45,7 @@ try {
     $client = integrationWorker('client', $argv[1]);
     $server = integrationWorker('server', $argv[2]);
     integrationEqual($client['identity'], $server['identity'], 'Client/Server package identity mismatch');
-    integrationEqual('strict-lifo-v1', $client['identity']['algorithm'], 'Unexpected algorithm');
+    integrationEqual(Algorithm::ID, $client['identity']['algorithm'], 'Unexpected algorithm');
     $sources = integrationSources(dirname(__DIR__).'/src');
     foreach (['client' => $client, 'server' => $server] as $role => $output) {
         integrationEqual($sources, $output['sources'], $role.' installed calculator differs from this package source');

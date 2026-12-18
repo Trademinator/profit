@@ -1,0 +1,14 @@
+{
+  "algorithm": "strict-lifo-v2",
+  "inherits": "vectors.json",
+  "inherited_algorithm": "strict-lifo-v1",
+  "cases": {
+    "bytewise-order-for-numeric-looking-keys": {
+      "algorithm": "strict-lifo-v2",
+      "sell_quantity": "5",
+      "eligible_base": "5",
+      "stop_reason": "not_strictly_profitable",
+      "blocking_lot_id": "9"
+    }
+  }
+}

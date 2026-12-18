@@ -1,4 +1,8 @@
-# PHP API — P2
+# PHP API — 2.0
+
+Version 2.0 uses `strict-lifo-v2`; see the
+[ordering and migration amendment](SPECIFICATION-V2.md). This changes equal-time
+numeric-key precedence from the published 1.x contract.
 
 `Trademinator\Profit\Calculator` is an immutable service constructed with a
 `PackageRevision`. Each operation takes one associative array and returns a new
@@ -12,24 +16,32 @@ Construct `PackageRevision($version, $reference)` with the exact package version
 and a full 40- or 64-character hexadecimal Git commit hash. Resolve these in the
 application from Composer's [installed versions](https://getcomposer.org/doc/07-runtime.md#installed-versions)
 or a verified build manifest. The core validates their format, not their truth.
+The receipt repeats the caller's declaration; it is not cryptographic proof of
+which code ran. A format-valid invented commit is accepted. Installed-code
+verification belongs in the application/build process, outside the pure library.
 Commit local changes before labelling durable results. Tests use explicitly
 synthetic provenance.
 
-Every result includes these fields alongside its operation-specific data:
+Every financial receipt includes these fields alongside its operation-specific data:
 
 | Field | Value |
 | --- | --- |
-| `algorithm` | `strict-lifo-v1` |
+| `algorithm` | `strict-lifo-v2` |
 | `package` | `name`, `version`, `reference` |
 | `operation` | Operation name in snake case |
 | `inputs` | All validated request fields, normalized decimals and sorted lots |
 
 Requests must match their documented shape exactly. Missing or extra fields,
 floats, integer monetary values, signs, exponent notation, whitespace and more
-than 24 decimal places are rejected. Money uses decimal strings, including `"0"`.
+than 24 decimal places or 64 integer digits are rejected. Decimal inputs are at
+most 89 bytes including the decimal point; oversized values are rejected before
+regex scanning and BCMath. Money uses decimal strings, including `"0"`.
 Nullable costs must be explicitly null. Rates satisfy `0 <= r < 1`; minimum profit
 is nonnegative and may exceed one. Outputs strip trailing fractional zeros and
 normalize negative zero to `"0"`.
+The 64-digit bound is for inputs only: exact arithmetic and output values may be
+larger. A result outside that input domain is not accepted in a later request;
+the caller must handle the range error. Identifier lengths are unaffected.
 
 Identifiers are nonempty printable ASCII without whitespace. Currency codes are
 case-sensitive. UTC timestamps require exactly six microsecond digits and a valid
@@ -66,13 +78,29 @@ $inventory = [
 ];
 ```
 
-Lots sort by descending `acquired_at`, then bytewise descending `lifo_key`, then
-bytewise descending `lot_id`. Numeric-looking keys are strings. Normalized inputs
+Lots sort by descending `acquired_at`, then descending `lifo_key`, then bytewise
+descending `lot_id`. Within each equal-timestamp group, digit-only `lifo_key`
+values are compared using temporary left-zero-padding to the longest original
+key length plus one. Thus `10` precedes `9`; equal numeric values such as `9` and
+`009` tie by `lot_id`. Text-only groups retain bytewise ordering. Mixing numeric
+and text keys at one timestamp is invalid, including for empty lots. Keys at
+different timestamps may have different types. No stored or returned key is
+rewritten; compound IDs are not parsed for numeric components. Normalized inputs
 retain empty lots; `remaining_lots` omits them. Original quantity must be positive;
 remaining quantity can be zero. Original and remaining cost must both be known or
 both null; known costs must satisfy the specification's conservation constraints.
 The adapter proves snapshot completeness, temporal availability and nonoverlapping
 lineage, and ensures transfer destination IDs are unique when persisting.
+
+## Ordering without a financial operation
+
+`orderedLots($inventory)` accepts exactly the four inventory fields above and
+returns the normalized newest-first list. It applies the same complete input
+validation as consumption, including duplicate IDs, currency/scope consistency,
+decimal limits and ambiguous mixed-key rejection. It retains empty lots and raw
+ordering keys. It does not mutate inputs, consume inventory or return a receipt
+or provenance envelope. Adapters may map the returned `lot_id` sequence onto
+their own metadata without maintaining a second sorting implementation.
 
 ## Operations
 
@@ -131,6 +159,12 @@ base debit, including possible base fees. After application sizing and rounding,
 use `reservation()` to compute that debit. Once a fill is reflected in the
 snapshot, remove its reservation to prevent double deduction. Capacity does not
 authorize an order or apply venue limits.
+
+Positive capacity does not guarantee that the rounded final fill is profitable.
+It tests the original cost ratio; the last fragment also absorbs previous rounding
+residue. Use `syntheticSale()` for a fully modeled fill with a resolved fee mode
+and check `filled`, including a possible `quantized_margin_not_met` rejection.
+Record actual exchange fills with `sale()` even when the result is a loss.
 
 ### Consumption, splits and observed sales
 

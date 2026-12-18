@@ -1,11 +1,10 @@
 # Compatibility and milestone boundary
 
-## Current unreleased v2 change
+## Version 2.0
 
 Numeric `lifo_key` values at identical timestamps now sort using temporary
 zero-padding to **maximum original key length + 1**. The active algorithm is
-`strict-lifo-v2`; this requires a new major package release and an explicit
-application migration. See [the v2 contract](SPECIFICATION-V2.md). Text keys retain
+`strict-lifo-v2`; package 2.0.0 requires an explicit application migration. See [the v2 contract](SPECIFICATION-V2.md). Text keys retain
 their bytewise ordering; mixed numeric/text groups at one timestamp are rejected.
 Decimal inputs are additionally limited to 64 integer and 24 fractional digits.
 The P0–P7 records below describe v1 and remain historical evidence.
